@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "docs",
   "description": "Author the root VERIFICATION.md and README.md and finalize economy tuning evidence. VERIFICATION.md summarizes self-test counts/results (logic, determinism byte-for-byte, 5 bot seasons, button smoke test), the adaptation-probe results across all 8 viewports (320x568 .. 430x932), economy-tuning evidence that a free player ends a season ~60-100 gems short of the season pass, a package-size check (<=10 MB, target <=3 MB), confirmation of zero runtime network requests, self-healing save behavior, and every ambiguous decision made with its rationale. README.md describes the game (绿茵大亨 / Greenfield Tycoon), the engine/data separation architecture, how to run it (open index.html), and how to run the tests (node tests/run.js). Depends on FEAT-001..003 being complete and the harness passing.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "Run `node tests/run.js` and copy the concrete counts/results into VERIFICATION.md (do not fabricate; use real harness output).",
     "Record the adaptation-probe result for each of the 8 viewports and the determinism hash equality result.",
@@ -24,5 +24,5 @@
     "Run `grep -rniE 'https?://' index.html src` and confirm zero runtime external references; confirm README and VERIFICATION exist at root."
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Docs-only feature. Authored VERIFICATION.md and README.md at repo root with real figures copied from `node tests/run.js` (exit 0): 387/387 checks across 6 suites (Logic 82/82, Determinism 12/12, Bots 5/5, Smoke 51/51 buttons 0 dead 0 throws, Adaptation 8/8 viewports, Economy 2/2). Economy shortfall = 300 - 208 = 92 gems (in 60-100 band); mixed cross-check 55. Stamina wall counts: mgmt 7, gacha 7, random 9, matches 7, mixed 7 (regenPerRound retuned 20->12). Package size `du -sh index.html src` = 220K total (well under 3MB/10MB). `grep -rniE 'https?://' index.html src` returns nothing (zero runtime network). Save self-heal documented from src/engine/save.js (load/loadFromString never throw). Tiebreaker confirmed from src/engine/season.js: points -> GD -> GF -> fewest losses -> ASCII id. No engine/data/ui/test code changed. Committed to master (no session branch selected)."
 }
