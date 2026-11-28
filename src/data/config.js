@@ -70,7 +70,10 @@
       cupMatchCost: 22,
       weeklyMatchCost: 14,
       // Regen is per "round advanced" (the game's natural time unit).
-      regenPerRound: 20,
+      // Tuned BELOW leagueMatchCost (18) so a free player nets a per-round
+      // drain and crosses wallThreshold mid-to-late season (first wall ~R12),
+      // feeling the stamina wall without ever hard-blocking the league path.
+      regenPerRound: 12,
       // Gem refill: full refill of the stamina bar.
       fullRefillGems: 12,
       // Analytics: fire stamina_wall_hit when stamina would go below this
