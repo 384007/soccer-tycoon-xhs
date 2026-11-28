@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a1a">
+  <meta name="description" content="绿茵大亨 - 足球俱乐部经营与比赛模拟（本地单机，无网络请求）">
+  <title>绿茵大亨 Greenfield Tycoon</title>
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Engine + data core (dependency order: prng/config/data, then the rest). -->
+  <script src="src/engine/prng.js"></script>
+  <script src="src/data/config.js"></script>
+  <script src="src/data/players.js"></script>
+  <script src="src/data/leagues.js"></script>
+  <script src="src/engine/match.js"></script>
+  <script src="src/engine/economy.js"></script>
+  <script src="src/engine/season.js"></script>
+  <script src="src/engine/payments.js"></script>
+  <script src="src/engine/save.js"></script>
+
+  <!-- UI layer. -->
+  <script src="src/ui/layout.js"></script>
+  <script src="src/ui/audio.js"></script>
+  <script src="src/ui/buttons.js"></script>
+  <script src="src/ui/render.js"></script>
+  <script src="src/ui/app.js"></script>
+
+  <!-- Bootstrap: construct the controller and start the render loop. -->
+  <script>
+    (function () {
+      'use strict';
+      var mount = document.getElementById('app');
+      var app = window.GT.app.createApp({ mount: mount, win: window });
+      window.__GT_APP__ = app; // expose for debugging / manual inspection
+      app.boot();
+    })();
+  </script>
+</body>
+</html>
