@@ -1,7 +1,14 @@
 {
   "task_id": "task-soccer-tycoon-xhs",
   "task_description": "Build 绿茵大亨 (Greenfield Tycoon): a production-grade football club management + deterministic match simulation game as a single-page HTML/JS Xiaohongshu mini-tool. 5 league tiers x 10 teams x 18 rounds with promotion/relegation, 60+ collectible players, training, transfer market, gacha scouting (odds+pity), mid-season cup, weekly ladder/cup vs deterministic local AI, dual-currency economy with stamina wall tuned so free players end a season 60-100 gems short of the season pass, all payment points behind one PaymentProvider stub (master switch default OFF, gems while OFF, price_rmb tiers 3/6/12/30, no dead buttons). Strict engine/data separation, zero runtime network, self-healing saves, WebAudio-synthesized sound, mobile-first UI passing an 8-viewport probe, and a headless Node self-test harness (logic, byte-for-byte determinism, 5 bot seasons, button smoke test) plus README and VERIFICATION.md.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
-  "blocked_reason": null
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "node --check passes on all 14 src JS + 3 test files. node tests/run.js exits 0 with 387/387 checks across 6 suites (Logic 82/82, Determinism 12/12 byte-identical, Bots 5/5 full seasons, Smoke 51/51 buttons 0 dead/0 throws, Adaptation 8/8 viewports, Economy 2/2). Test-quality probe: perturbing PRNG constant 0x6d2b79f5->0x6d2b79f6 flipped the free-player shortfall to 128 (out of 60-100), failing the Economy suite and exiting non-zero; reverted to clean (exit 0). Free-player shortfall 92 gems (in range). Stamina wall fires round 12+ (walls=7 free path), no hard-block. Package 220K src + 56K tests, well under 3MB target. Zero runtime network refs (grep clean). No Docker in project. Docs README.md + VERIFICATION.md present at root."
+  }
 }
