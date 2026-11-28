@@ -1,0 +1,7 @@
+{
+  "task_id": "task-soccer-tycoon-xhs",
+  "task_description": "Build 绿茵大亨 (Greenfield Tycoon): a production-grade football club management + deterministic match simulation game as a single-page HTML/JS Xiaohongshu mini-tool. 5 league tiers x 10 teams x 18 rounds with promotion/relegation, 60+ collectible players, training, transfer market, gacha scouting (odds+pity), mid-season cup, weekly ladder/cup vs deterministic local AI, dual-currency economy with stamina wall tuned so free players end a season 60-100 gems short of the season pass, all payment points behind one PaymentProvider stub (master switch default OFF, gems while OFF, price_rmb tiers 3/6/12/30, no dead buttons). Strict engine/data separation, zero runtime network, self-healing saves, WebAudio-synthesized sound, mobile-first UI passing an 8-viewport probe, and a headless Node self-test harness (logic, byte-for-byte determinism, 5 bot seasons, button smoke test) plus README and VERIFICATION.md.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

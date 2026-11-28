@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-004",
+  "type": "docs",
+  "description": "Author the root VERIFICATION.md and README.md and finalize economy tuning evidence. VERIFICATION.md summarizes self-test counts/results (logic, determinism byte-for-byte, 5 bot seasons, button smoke test), the adaptation-probe results across all 8 viewports (320x568 .. 430x932), economy-tuning evidence that a free player ends a season ~60-100 gems short of the season pass, a package-size check (<=10 MB, target <=3 MB), confirmation of zero runtime network requests, self-healing save behavior, and every ambiguous decision made with its rationale. README.md describes the game (绿茵大亨 / Greenfield Tycoon), the engine/data separation architecture, how to run it (open index.html), and how to run the tests (node tests/run.js). Depends on FEAT-001..003 being complete and the harness passing.",
+  "status": "pending",
+  "steps": [
+    "Run `node tests/run.js` and copy the concrete counts/results into VERIFICATION.md (do not fabricate; use real harness output).",
+    "Record the adaptation-probe result for each of the 8 viewports and the determinism hash equality result.",
+    "Record economy-tuning evidence: the free-player end-of-season gem balance vs season-pass price, showing the ~60-100 gem shortfall; note which data/config.js values set it.",
+    "Measure package size with `du -sh` over the shipped files (index.html + src/) and record it is within budget; confirm via grep that there are zero http(s):// runtime references.",
+    "Document self-heal: describe/trigger the corrupted-save path and record that it returns a fresh state without crashing.",
+    "List every ambiguous decision made during implementation with a one-line rationale (e.g., chosen PRNG, tiebreaker rule, exact season-pass price, pity threshold).",
+    "Write README.md: overview of the game and 5-tier progression, architecture section emphasizing engine (src/engine) vs data (src/data) separation and that adding a league/player-set/season is a data-only change, run instructions (open index.html, no server, no network), and test instructions (node tests/run.js).",
+    "Verify VERIFICATION.md and README.md exist at repo root and that the numbers in VERIFICATION.md match a fresh `node tests/run.js` run."
+  ],
+  "acceptance_criteria": [
+    "VERIFICATION.md exists at repo root with real test counts/results (logic, determinism, 5 bots, smoke test), 8-viewport adaptation results, economy shortfall evidence in the 60-100 gem range, package-size figure within budget, zero-network confirmation, self-heal confirmation, and an ambiguous-decisions log.",
+    "README.md exists at repo root describing the game, engine/data separation, how to run, and how to test.",
+    "The figures in VERIFICATION.md match the output of a fresh `node tests/run.js` run."
+  ],
+  "verification": [
+    "Run `node tests/run.js` and diff key numbers against VERIFICATION.md to confirm they match.",
+    "Run `du -sh index.html src` (and any assets) and confirm total <= 10 MB (target <= 3 MB).",
+    "Run `grep -rniE 'https?://' index.html src` and confirm zero runtime external references; confirm README and VERIFICATION exist at root."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

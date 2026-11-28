@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Deterministic game-logic core with strict engine/data separation. This is the testable heart of the game and must be DOM-free and dependency-free so it loads in both the browser and the Node test harness. Covers the seeded PRNG, match simulation producing an event feed, season/league structure (5 tiers x 10 teams x 18 rounds, promotion/relegation), cup (single-elim) and weekly ladder/cup vs deterministic LOCAL AI, the full economy (dual currency, stamina, training, transfer market, gacha with published odds + pity), club management sinks (stadium/training base/fan shop), the PaymentProvider stub, local analytics, and self-healing localStorage save/load. ALL content (60+ players, 5 leagues, prices, odds, config) lives in src/data/*.js as pure data consumed by a generic engine. Independent of UI (FEAT-002) and harness (FEAT-003), which both depend on this.",
+  "status": "in_progress",
+  "steps": [
+    "Create src/engine/prng.js: a seeded PRNG (mulberry32 or xorshift128) exposed as a class/factory that threads state explicitly. Provide next(), nextInt(min,max), pick(arr), chance(p), and a fork(label) that derives a child stream deterministically from a string label + counter. NO Math.random, NO Date.now, NO reliance on object key iteration order anywhere in engine. Export for both browser (window/global) and Node (module.exports) via a small UMD wrapper used by all engine/data files.",
+    "Create src/data/config.js: central tuning data (starting coins/gems, match rewards, stamina costs/regen rates, training costs per position, stadium/training-base/fan-shop upgrade tiers and effects, season-pass gem price, gacha odds table + pity threshold, PaymentProvider price_rmb tiers restricted to exactly 3/6/12/30, master payments switch default OFF). All numbers live here so economy tuning is a data-only edit.",
+    "Create src/data/players.js: at least 60 collectible players across GK/DF/MF/FW with id, name, position, baseRating, growthCurve, stamina, morale, rarity, position-specific upgrade-material type. Pure data array + helper to build a player instance.",
+    "Create src/data/leagues.js: 5 tiers (Street League, City League, National League, Continental League, World Legends League) each with 10 teams (names + strength profiles) and the data needed to generate an 18-round double round-robin. Deterministic AI team squads derived from seed + tier data (LOCAL AI only; no real-player/online claims in any strings).",
+    "Create src/engine/match.js: deterministic match simulation taking (homeSquad, awaySquad, seed, roundContext) and returning a result object with final score, a chronological event feed (kickoff, attacks, shots, goals, cards, injuries, fulltime), and a stable result hash. The feed is data the UI replays; the engine itself does no timing/animation. Same inputs => byte-identical feed and hash. Derive all randomness from the threaded PRNG.",
+    "Create src/engine/season.js: league table generation, fixture scheduling (18 rounds home & away), applying match results, standings sort with a fully deterministic tiebreaker (no locale/float ambiguity), end-of-season promotion/relegation across the 5 tiers, mid-season single-elimination cup (champion reward = gems + exclusive kit id), and weekly ladder + weekly cup vs deterministic local AI. Provide a function to advance a full season headlessly for bots.",
+    "Create src/engine/economy.js: dual currency (coins soft, gems hard), match/management income, stamina consumption+regen+gem refill, training upgrades (coin cost + position-specific materials), transfer market that refreshes each round (buy/sell for coins), gacha scout draws (gem cost, published odds, pity counter), club-management coin sinks (stadium capacity->ticket income, training base->speed, fan shop->coin income), season pass purchase, and a plentiful set of gem sinks (draws, stamina, training speed-up, cosmetics, rename, extra transfer slots). Expose pure functions that take+return state so they are trivially testable and deterministic.",
+    "Create src/engine/payments.js: a single PaymentProvider interface/stub. Master switch (from config) defaults OFF. Each payment point (season pass, scout 10-draw, stamina refill, limited kits, stadium skins, monthly card) has a price_rmb field in {3,6,12,30}. While OFF, purchase() transacts in gems and succeeds (no dead path, no 'coming soon'). Structure so flipping the switch ON would route to real IAP later. Also add a local analytics module (can live here or src/engine/analytics.js) that records events (stamina_wall_hit, pass_gem_gap, gacha_pity_progress, etc.) into state/localStorage only.",
+    "Create src/engine/save.js: serialize/deserialize full game state to localStorage under a versioned key. On load, validate the structure; if parse fails or validation fails (corrupted/partial/old-version save), discard and return a fresh valid default state WITHOUT throwing. Provide migrate/repair logic and a safe accessor usable when localStorage is absent (Node) via an injectable storage backend.",
+    "Verify every engine/data file passes `node --check` and that a quick `node -e` smoke (require the engine, run one match twice with the same seed, assert identical hash; run economy transitions) works. Keep all engine/data files free of any DOM or browser-only globals."
+  ],
+  "acceptance_criteria": [
+    "`node --check` passes for every file under src/engine and src/data.",
+    "Requiring the engine in Node and simulating the same match with the same seed twice yields byte-identical event feeds and identical result hashes.",
+    "src/data/players.js defines >= 60 players spanning all four position groups; src/data/leagues.js defines 5 tiers of 10 teams each with 18-round scheduling.",
+    "config.js exposes payments master switch defaulting OFF and price_rmb tiers exactly 3/6/12/30; economy functions run purely on passed-in state with no DOM.",
+    "save.js returns a valid fresh state (no throw) when given corrupted/invalid JSON or a missing storage backend.",
+    "No occurrence of Math.random, Date.now, or new Date() in any file under src/engine or src/data (grep returns nothing)."
+  ],
+  "verification": [
+    "Run `node --check` on each src/engine/*.js and src/data/*.js file; all pass.",
+    "Run a `node -e` snippet that requires match + economy + save, simulates one match twice with an identical seed and asserts identical hashes, and feeds save.load corrupted JSON asserting a fresh state is returned without throwing.",
+    "Run `grep -rn 'Math.random\\|Date.now\\|new Date' src/engine src/data` and confirm zero matches in the simulation path."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

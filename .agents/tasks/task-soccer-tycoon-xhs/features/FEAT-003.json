@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-003",
+  "type": "chore",
+  "description": "Headless Node self-test/verification harness (tests/run.js + supporting modules) that imports the FEAT-001 engine/data and the FEAT-002 UI logic (button registry + layout) and produces a printed report with concrete counts and pass/fail. Covers: logic tests (economy/season/transfer/gacha/save invariants), determinism (same seed twice => identical hash, byte-for-byte, over matches AND a full bot season), 5 bot playstyles (management-only, gacha-only, random-tapping, matches-only, mixed) each completing a FULL season without crashing, a smoke test that invokes every button in the registry via a minimal DOM shim, and an 8-viewport adaptation probe (320x568, 360x640, 375x667, 390x844, 393x852, 412x915, 414x896, 430x932) asserting no critical element overflows. Uses ONLY Node builtins (no npm). Exits non-zero on any failure. Depends on FEAT-001 and FEAT-002.",
+  "status": "pending",
+  "steps": [
+    "Since type must be one of feat|chore|docs|fix|refactor for the final feature file schema, set this feature's type to 'test' only if allowed; otherwise use 'chore'. (Use 'chore'.)",
+    "Create tests/domshim.js: a minimal hand-rolled DOM/document/window/AudioContext shim (Node builtins only) sufficient for src/ui code to load and for the smoke test to create elements and dispatch pointer/touch events. No jsdom (unavailable offline).",
+    "Create tests/bots.js: five bot drivers (management-only, gacha-only, random-tapping, mixed, matches-only) that each play a full season through the engine (and, where relevant, through the button registry) using a seeded PRNG so runs are reproducible.",
+    "Create tests/run.js: orchestrates all suites and prints a report with counts per suite and overall pass/fail. Suites: (a) logic tests for economy/season/transfer/gacha/save; (b) determinism: run the same seed twice for individual matches and for a full bot season, hash the outputs, assert byte-for-byte equality; (c) the 5 bots each complete a full season with no crash and sane end-state; (d) smoke test: load UI with domshim, enumerate every button in src/ui/buttons.js, invoke each handler, assert none throw and none are dead; (e) adaptation probe across the 8 listed viewports asserting computeLayout keeps all critical elements on-screen and the home screen requires no scroll.",
+    "Make tests/run.js exit with code 0 only if all suites pass, non-zero otherwise, and print final totals (e.g. 'Logic: 42/42, Determinism: pass, Bots: 5/5, Smoke: N/N buttons, Adaptation: 8/8').",
+    "Capture economy-tuning evidence during the bot run: have the matches-only / mixed free-player bot finish a season and record the gem balance vs season-pass price, exposing the shortfall so FEAT-004 can confirm it lands in the 60-100 gems range. Adjust ONLY data/config.js values (data-only) if needed to hit the target, re-running the harness.",
+    "Run `node tests/run.js` and confirm the full report prints and exits 0."
+  ],
+  "acceptance_criteria": [
+    "`node tests/run.js` runs with only Node builtins (no npm install) and prints a report with concrete counts per suite.",
+    "Determinism suite proves same-seed-twice produces byte-for-byte identical hashes for matches and for a full bot season.",
+    "All 5 bot playstyles each complete a full season with no crash.",
+    "Smoke test enumerates and invokes every button in the registry with zero throws and zero dead buttons.",
+    "Adaptation probe passes for all 8 viewports (320x568 .. 430x932) with no critical element off-screen and no home-screen scroll.",
+    "The harness exits 0 on success and non-zero if any suite fails.",
+    "Bot run surfaces a free-player end-of-season gem shortfall vs the season pass that falls within 60-100 gems (tuned via data/config.js only)."
+  ],
+  "verification": [
+    "Run `node tests/run.js`; confirm exit code 0 and a printed report with per-suite counts.",
+    "Temporarily perturb one engine constant and confirm the determinism/logic suite fails (then revert) to prove tests exercise real code paths.",
+    "Confirm the printed economy evidence shows the free-player shortfall within 60-100 gems."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

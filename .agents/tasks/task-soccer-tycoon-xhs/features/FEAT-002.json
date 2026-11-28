@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Full mobile-first single-page UI: index.html plus src/ui/* that binds the FEAT-001 engine to a state-driven renderer with WebAudio-synthesized SFX/music, canvas/SVG/CSS visuals (real-looking pitch, kits, player cards, no placeholder boxes), pointer+touch input, and a central button/action registry so every button is wired and enumerable. Implements all screens and the complete game loop: home (fits one viewport, no scroll), squad/training, transfer market, scout/gacha with odds + pity UI, match viewer (event feed replay with speed-up and skip), league table, cup bracket, weekly ladder/cup, club management (stadium/training base/fan shop), shop/payment entries (all live, gems while switch OFF, no dead buttons / no coming-soon popups), settings with rename, and a save that persists to localStorage and self-heals via FEAT-001 save.js. Depends on FEAT-001.",
+  "status": "pending",
+  "steps": [
+    "Create index.html: a single page loading all src/engine, src/data, src/ui scripts (plain <script> tags, no bundler, no CDN), with a root container and a viewport meta for mobile. Zero external network references (no CDN fonts/images/audio).",
+    "Create src/ui/layout.js: a responsive layout system (CSS + JS helpers) that guarantees the home screen fits within one viewport with no scrolling and that popups/dialogs are fully tappable without scrolling, across viewports 320x568 up to 430x932. Expose a pure function computeLayout(viewportW, viewportH) returning element rects/visibility so the adaptation probe in FEAT-003 can assert nothing critical overflows off-screen WITHOUT a real browser.",
+    "Create src/ui/audio.js: WebAudio-synthesized SFX (tap, goal, whistle, card, purchase, error) and generative background music. Must lazily create AudioContext on first user gesture, degrade gracefully if WebAudio is unavailable (e.g., in Node/tests it is a no-op), and use NO external audio files.",
+    "Create src/ui/buttons.js: a central button/action registry. Every interactive control registers {id, label, screen, enabled(state), handler(state)}. The renderer builds buttons from this registry and the FEAT-003 smoke test enumerates and invokes every registered action. Guarantees no dead buttons: every registered action has a real handler that mutates state or navigates.",
+    "Create src/ui/render.js: a state-driven renderer that draws each screen from game state using canvas/SVG/CSS. Must render a real-looking football pitch, team kits (procedural SVG/canvas, distinct colors/patterns), and player cards (rating, position, stamina, morale, rarity styling) with no placeholder rectangles. Pointer events with touch fallback for all input.",
+    "Create src/ui/app.js: bootstrap that loads/saves state via save.js, wires the engine to the renderer and button registry, drives the match viewer (replays the engine event feed with play/speed-up/skip controls; the engine result is fixed, only playback speed varies), surfaces analytics moments, and implements screen navigation. Implement ALL screens listed in the description so there are no unreachable or stubbed flows.",
+    "Add CSS (inline in index.html or src/ui/styles.css): clean modern sports-game look, mobile-first, safe-area aware, no scroll on home, large tap targets.",
+    "Wire payment entries to payments.js: every shop/payment button performs a real gem transaction while the master switch is OFF and shows the price_rmb tier; none are dead and none open a 'coming soon' popup.",
+    "Verify all src/ui/*.js pass `node --check` (they may reference browser globals but must not crash on parse) and that index.html references only local files."
+  ],
+  "acceptance_criteria": [
+    "Opening index.html renders a home screen that fits one viewport without scrolling (verified via layout.computeLayout for the 8 probe sizes in FEAT-003).",
+    "Every control is registered in src/ui/buttons.js with a real handler; there are no dead buttons and no 'coming soon' popups anywhere (grep for 'coming soon' / '敬请期待' returns nothing in UI).",
+    "src/ui/render.js draws pitch, kits, and player cards with procedural visuals (no literal placeholder box rectangles as final art).",
+    "Audio is WebAudio-synthesized with no external audio file references; AudioContext is created only on a user gesture and no-ops when unavailable.",
+    "index.html and all UI JS reference only local relative paths (no http(s):// asset or script URLs).",
+    "Payment buttons transact in gems while the switch is OFF and display a price_rmb from {3,6,12,30}."
+  ],
+  "verification": [
+    "Run `node --check` on index.html-referenced src/ui/*.js files; all parse cleanly.",
+    "Run `grep -rniE 'coming soon|敬请期待|placeholder' src/ui index.html` and confirm no dead-button/placeholder copy remains.",
+    "Run `grep -rniE 'https?://' index.html src/ui` and confirm no external asset/script URLs (zero runtime network).",
+    "Confirm, via the FEAT-003 adaptation probe output, that computeLayout reports no critical element off-screen for all 8 viewports."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
