@@ -44,11 +44,11 @@
       matchDrawCoins: 180,
       matchLossCoins: 90,
       // Small gem drips from positive outcomes.
-      matchWinGems: 1,
+      matchWinGems: 5,
       // Per-goal scored bonus (coins).
       perGoalCoins: 25,
       // Season settlement by final league position (gems).
-      seasonSettlementGems: [40, 30, 22, 16, 12, 9, 7, 5, 4, 3],
+      seasonSettlementGems: [70, 58, 48, 40, 33, 27, 22, 18, 15, 12],
       // Promotion bonus.
       promotionCoins: 1500,
       promotionGems: 15,
