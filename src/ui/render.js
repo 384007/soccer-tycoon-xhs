@@ -250,6 +250,9 @@
     var club = el('div', 'sb-club');
     club.appendChild(el('span', 'sb-crest'));
     club.appendChild(el('span', 'sb-name', state.club ? state.club.name : '俱乐部'));
+    // Small, non-interactive human-facing version label (config.versionName).
+    var ver = (app && app.data && app.data.config && app.data.config.versionName) || '';
+    if (ver) { club.appendChild(el('span', 'sb-version', 'v' + ver)); }
     bar.appendChild(club);
     var wallet = el('div', 'sb-wallet');
     wallet.appendChild(chip('coin', state.wallet.coins));
