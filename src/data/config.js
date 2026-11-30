@@ -24,7 +24,11 @@
   var PRICE_TIERS = [3, 6, 12, 30];
 
   var config = {
-    version: 1,
+    // Internal save-schema version (numeric). Bumped 1 -> 2 for V1.1.0 so that
+    // a V1.0.0 save (version:1) mismatches and routes through save.repair().
+    version: 2,
+    // Human-facing release version. NOT used by the save layer.
+    versionName: '1.1.0',
     saveKey: 'greenfield_tycoon_save_v1',
 
     // ---- Starting wallet ----
@@ -48,7 +52,7 @@
       // Per-goal scored bonus (coins).
       perGoalCoins: 25,
       // Season settlement by final league position (gems).
-      seasonSettlementGems: [70, 58, 48, 40, 33, 27, 22, 18, 15, 12],
+      seasonSettlementGems: [70, 58, 48, 48, 33, 27, 22, 18, 15, 12],
       // Promotion bonus.
       promotionCoins: 1500,
       promotionGems: 15,

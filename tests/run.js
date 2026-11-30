@@ -264,6 +264,60 @@ function suiteLogic() {
   S.eq(rec.ok, true, 'analytics record ok');
   S.eq(rec.state.analytics.events.length, 1, 'analytics event appended');
 
+  // --- Version: human-facing string + numeric save-schema version ---
+  S.eq(config.versionName, '1.1.0', 'config.versionName is the human-facing 1.1.0');
+  S.eq(typeof config.version, 'number', 'config.version stays numeric (save-schema version)');
+  S.eq(config.saveKey, 'greenfield_tycoon_save_v1', 'saveKey unchanged (old saves not orphaned)');
+
+  // --- Database integrity: expanded 128-player roster (V1.1.0) ---
+  var roster = players.roster;
+  S.eq(roster.length, 128, 'roster has 128 players');
+  S.eq(players.byPosition('GK').length, 32, 'roster has 32 GK');
+  S.eq(players.byPosition('DF').length, 32, 'roster has 32 DF');
+  S.eq(players.byPosition('MF').length, 32, 'roster has 32 MF');
+  S.eq(players.byPosition('FW').length, 32, 'roster has 32 FW');
+  var validPositions = ['GK', 'DF', 'MF', 'FW'];
+  var validRarities = ['common', 'rare', 'epic', 'legendary'];
+  var seenIds = {};
+  var allPositionsValid = true;
+  var allRaritiesValid = true;
+  var allRatingsValid = true;
+  var allIdsUnique = true;
+  for (var ri = 0; ri < roster.length; ri++) {
+    var rp = roster[ri];
+    if (validPositions.indexOf(rp.position) < 0) { allPositionsValid = false; }
+    if (validRarities.indexOf(rp.rarity) < 0) { allRaritiesValid = false; }
+    if (typeof rp.baseRating !== 'number' || rp.baseRating !== Math.floor(rp.baseRating) ||
+        rp.baseRating < 40 || rp.baseRating > 99) { allRatingsValid = false; }
+    if (seenIds[rp.id]) { allIdsUnique = false; }
+    seenIds[rp.id] = true;
+  }
+  S.eq(allPositionsValid, true, 'every roster entry has a valid position (GK/DF/MF/FW)');
+  S.eq(allRaritiesValid, true, 'every roster entry has a valid rarity (common/rare/epic/legendary)');
+  S.eq(allRatingsValid, true, 'every baseRating is an integer within 40-99');
+  S.eq(allIdsUnique, true, 'all 128 roster ids are unique');
+  S.eq(Object.keys(seenIds).length, 128, 'roster exposes 128 distinct ids');
+
+  // --- Old-format (V1.0.0) save loads without errors ---
+  // A V1.0.0 save stored version:1 with a full valid wallet + club. Because the
+  // numeric save-schema version bumped, it mismatches SAVE_VERSION and must be
+  // repaired (or loaded) into a valid state without throwing.
+  var oldSaveStr = JSON.stringify({
+    version: 1,
+    seed: 'legacy-v100',
+    club: { id: 'player_club', name: '老存档俱乐部', players: [
+      { id: 'gk_01' }, { id: 'df_01' }, { id: 'df_02' }, { id: 'mf_01' }, { id: 'fw_01' }
+    ] },
+    wallet: { coins: 4200, gems: 150, stamina: 80, transferSlots: 3 }
+  });
+  var oldThrew = false;
+  var oldOut = null;
+  try { oldOut = save.loadFromString(oldSaveStr); } catch (e) { oldThrew = true; }
+  S.eq(oldThrew, false, 'V1.0.0 old-format save loads without throwing');
+  S.ok(oldOut && save.isValid(oldOut.state), 'V1.0.0 old-format save yields a valid state');
+  S.ok(oldOut && (oldOut.source === 'repaired' || oldOut.source === 'loaded'),
+    'V1.0.0 old-format save is repaired or loaded (not discarded as fresh)');
+
   return S;
 }
 

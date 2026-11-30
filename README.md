@@ -1,5 +1,8 @@
 # 绿茵大亨 / Greenfield Tycoon
 
+**Version 1.1.0** — expands the player pool from 64 to 128 collectible players
+(16 more per position) while keeping V1.0.0 saves fully loadable.
+
 A single-page football (soccer) club management and match-simulation game, built
 as a Xiaohongshu mini-tool. You found a club and climb five league tiers, build a
 squad, run the transfer market and scouting draws, upgrade your stadium, training
@@ -42,7 +45,7 @@ for → fewest losses → player id.
 - **Matches.** A deterministic seeded engine simulates each match as an event feed
   (attacks, shots, goals, cards, injuries) with speed-up and skip. The same squad
   vs the same opponent on the same round always produces the identical result.
-- **Squad.** 64 collectible players across four position groups (16 each of
+- **Squad.** 128 collectible players across four position groups (32 each of
   GK / DF / MF / FW), each with rating, growth curve, stamina and morale. Training
   raises ratings; it costs coins plus position-specific upgrade materials.
 - **Transfer market.** Refreshes each round; buy with coins, sell for coins.
@@ -90,7 +93,7 @@ src/
     save.js      versioned, self-healing save/load
   data/     all content
     config.js    every tuning number (economy, stamina, gacha, prices)
-    players.js   64 players across GK/DF/MF/FW
+    players.js   128 players across GK/DF/MF/FW
     leagues.js   5 tiers × 10 teams
   ui/       state-driven rendering, loaded by index.html
     layout.js  audio.js  buttons.js  render.js  app.js  (+ styles.css)

@@ -1,5 +1,9 @@
 # 绿茵大亨 / Greenfield Tycoon — Verification Report
 
+**Version 1.1.0** (human-facing `config.versionName`; internal save-schema
+`config.version = 2`). V1.1.0 expands the roster to 128 players; a V1.0.0 save
+(`version: 1`) still loads without errors via `save.repair()`.
+
 This report records the actual output of the project's own verification tooling.
 Every number below is copied from a fresh run of the commands shown; nothing is
 estimated. Reproduce it from the repo root with `node tests/run.js` and the
@@ -10,19 +14,19 @@ estimated. Reproduce it from the repo root with `node tests/run.js` and the
 Command: `node tests/run.js` → **exit code 0** (`RESULT: ALL SUITES PASS`).
 
 ```
-Logic:       82/82 checks  [PASS]
+Logic:       98/98 checks  [PASS]
 Determinism: 12/12 checks  [PASS]  (same-seed match + full season byte-identical)
 Bots:        5/5 playstyles complete a full season  [PASS]
 Smoke:       51/51 buttons invoked, 0 dead, 0 throws  [PASS]
 Adaptation:  8/8 viewports fit, no critical element off-screen  [PASS]
 Economy:     2/2 checks  [PASS]
 -----------------------------------------------------------
-TOTAL: 387/387 checks passed across 6 suites.
+TOTAL: 403/403 checks passed across 6 suites.
 ```
 
 | Suite | Result | What it proves |
 |-------|--------|----------------|
-| Logic | 82/82 | Match/season/economy/payments/save/gacha/transfer/management rules behave as designed; corrupted-save self-heal; payment master switch OFF transacts in gems; no `price_rmb` outside {3,6,12,30}. |
+| Logic | 98/98 | Match/season/economy/payments/save/gacha/transfer/management rules behave as designed; corrupted-save self-heal; a V1.0.0 old-format save loads without errors; the player database has exactly 128 players (32 per position) with unique ids, valid positions/rarities and integer ratings; human-facing version is `1.1.0` and the save-schema version stays numeric; payment master switch OFF transacts in gems; no `price_rmb` outside {3,6,12,30}. |
 | Determinism | 12/12 | Same seed → identical match result hash; a full season replays **byte-for-byte**; a different seed produces a different result. |
 | Bots | 5/5 | Five playstyles each complete a full 18-round season without crashing. |
 | Smoke | 51/51 | Every registered UI button is enumerated and invoked; 0 dead buttons, 0 throws. |
@@ -32,11 +36,11 @@ TOTAL: 387/387 checks passed across 6 suites.
 ### Bot playstyle detail (real harness output)
 
 ```
-management-only  rounds=18 rank=6  stayed     coins=866980  gems=182  cup=-  walls=7
-gacha-only       rounds=18 rank=5  stayed     coins=53505   gems=48   cup=-  walls=7
-random-tapping   rounds=18 rank=10 stayed     coins=54885   gems=43   cup=-  walls=9
-matches-only     rounds=18 rank=3  stayed     coins=867445  gems=208  cup=-  walls=7
-mixed            rounds=18 rank=1  promoted    coins=758535  gems=245  cup=-  walls=7
+management-only  rounds=18 rank=3 stayed     coins=867245  gems=208  cup=-  walls=7
+gacha-only       rounds=18 rank=5 stayed     coins=53505   gems=48   cup=-  walls=7
+random-tapping   rounds=18 rank=9 stayed     coins=54885   gems=46   cup=-  walls=9
+matches-only     rounds=18 rank=4 stayed     coins=867445  gems=208  cup=-  walls=7
+mixed            rounds=18 rank=2 promoted   coins=758445  gems=233  cup=-  walls=7
 ```
 
 All five reach `rounds=18` (full season). The `walls` column is the number of
@@ -86,13 +90,21 @@ season-pass price : 300 gems
 free-player gems  : 208 gems at season end
 settlement gems   :  48 gems
 >> SHORTFALL      :  92 gems   (target range 60-100)  IN RANGE
-(mixed free-player cross-check shortfall: 55 gems)
+(mixed free-player cross-check shortfall: 67 gems)
 ```
 
 Derivation: `shortfall = priceGems − endOfSeasonGems = 300 − 208 = 92`, which sits
 inside the 60–100 band. A `mixed` free player (who also spends on gacha) ends
-further from the pass; its cross-check shortfall is 55 gems, confirming the gap is
+nearer the pass; its cross-check shortfall is 67 gems, confirming the gap is
 real for different free behaviors and is not an artifact of one playstyle.
+
+The V1.1.0 roster expansion (64 → 128 players) shifted this number: because
+`season.js buildAiSquad()` shuffles the per-position roster pool for every AI
+squad, a larger pool consumes more PRNG steps and changes AI-vs-AI outcomes and
+the free player's final rank, moving the shortfall to 100 (rank 4). A single
+data-only retune in `config.js` — raising `rewards.seasonSettlementGems[3]` from
+40 to 48 — restores the free player's season-end gems to 208 and the shortfall to
+92, the V1.0.0 mid-band target. No engine math changed.
 
 This gap is set **purely by data** in `src/data/config.js`:
 - `seasonPass.priceGems = 300`
@@ -124,12 +136,13 @@ Command: `du -sh index.html src` and `du -ch index.html src | tail -1`.
 
 ```
 4.0K   index.html
-216K   src
+220K   src
 -------------------
-220K   total
+224K   total
 ```
 
-The shipped source package is **~220 KB**, far under the ≤ 3 MB target and the
+The shipped source package is **~224 KB** (`src/` 220 KB + `index.html` 4 KB; the
+roster grew to 128 players in V1.1.0), far under the ≤ 3 MB target and the
 ≤ 10 MB hard limit. All assets are procedural (WebAudio-synthesized SFX/music,
 canvas/CSS visuals); there are no bundled media files.
 
@@ -157,6 +170,14 @@ Accessing `localStorage` is wrapped in try/catch (privacy mode can throw) and
 falls back to an in-memory backend, so neither save nor load can crash the game.
 The Logic suite asserts this self-heal behavior across corrupt, partial, old and
 missing saves.
+
+**V1.0.0 save compatibility (V1.1.0).** The internal save-schema version bumped
+from `1` to `2`, so a V1.0.0 save (`version: 1`) no longer matches `SAVE_VERSION`
+and is routed through `repair()`: it deep-merges onto a fresh V1.1.0 default,
+returns a valid state with `source: 'repaired'`, and never throws. `saveKey`
+stays `greenfield_tycoon_save_v1`, so existing browser saves are not orphaned.
+The Logic suite asserts a full V1.0.0-shaped save (version:1 + valid wallet +
+club) loads this way.
 
 ## 9. Ambiguous decisions and rationale
 
